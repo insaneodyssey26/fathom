@@ -200,8 +200,8 @@ private fun FeedContent(
 
     val fling = PagerDefaults.flingBehavior(
         state = pagerState,
-        snapPositionalThreshold = 0.3f,
-        snapAnimationSpec = tween(durationMillis = 460, easing = FathomMotion.Emphasized)
+        snapPositionalThreshold = 0.18f,
+        snapAnimationSpec = tween(durationMillis = 340, easing = FathomMotion.Emphasized)
     )
 
     val currentPassage = state.passages.getOrNull(pagerState.currentPage)
