@@ -2,6 +2,19 @@
 
 All notable changes to the Fathom project are documented in this file.
 
+## [1.8.6]
+
+### Changed
+- **Now Playing Bar Redesign:** Rebuilt `SacredAudioPlayerBar` with tonal pill controls, a language mode dropdown (`English`, `Original`, `Both`), and a cleaner layout for small screens and all themes.
+- **Feed Swipe Sensitivity:** Tuned `VerticalPager` `snapPositionalThreshold` (`0.18f`) and snap duration (`340ms`) for smoother verse-to-verse swiping across OEM touch drivers.
+
+### Fixed
+- **Free Book Filtering in Read:** Removed the Chapter 2 lock when filtering by a specific book in the Read feed (`FeedScreen`), keeping the Chapter 2 limit scoped to Explore and Paths.
+- **Scroll Re-Animation:** Persisted `staggerIn` animation state with `rememberSaveable` in `Motion.kt` so cards in Journal, Explore, Paths, and Settings do not replay entrance animations when scrolling back up.
+- **Play Store Billing Initialization:** Fixed Play Store signing fingerprint verification and billing connection retry during Fathom Plus purchase flow.
+
+---
+
 ## [1.8.5]
 
 ### Added

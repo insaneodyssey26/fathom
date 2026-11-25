@@ -175,3 +175,7 @@ flowchart TD
 ## License & Credits
 
 Fathom is built with devotion to timeless philosophical literature. All scripture passages and commentaries included in the starter database are sourced from verified public-domain translations.
+
+### Contributions
+
+Fathom is open-source for transparency and learning, but **pull requests are not being accepted at this time**. Feel free to fork the repository for personal use or open an issue if you spot a bug.

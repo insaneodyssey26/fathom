@@ -57,9 +57,21 @@ fun WhatsNewModal(
     val releases = remember {
         listOf(
             ReleaseNote(
+                version = "v1.8.6",
+                title = "Smoother Reading & Audio Controls",
+                isCurrent = true,
+                highlights = listOf(
+                    "Better audio player: Cleaner Now Playing bar with a clear dropdown to switch between English, Original, and Both.",
+                    "Easier swiping: Gentle swipes in the Read feed now move to the next verse more smoothly.",
+                    "Free book filtering: Filtering by a specific book in the Read feed no longer locks verses.",
+                    "Smoother scrolling: Cards in Journal, Explore, Paths, and Settings stay steady when you scroll back up.",
+                    "Play Store fix: Fixed the Google Play connection issue when starting Fathom Plus."
+                )
+            ),
+            ReleaseNote(
                 version = "v1.8.5",
                 title = "Refined Design & Interactive Widgets",
-                isCurrent = true,
+                isCurrent = false,
                 highlights = listOf(
                     "Double-tap to save: Double-tap any verse you love to bookmark it instantly with gentle haptics.",
                     "Interactive widgets: Fresh home screen widgets drawn sharply at any size, adapting naturally to your home screen layout.",
