@@ -23,6 +23,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -50,6 +52,8 @@ import com.adamglin.phosphoricons.Fill
 import com.adamglin.phosphoricons.Light
 import com.adamglin.phosphoricons.fill.Pause as PauseFill
 import com.adamglin.phosphoricons.fill.Play as PlayFill
+import com.adamglin.phosphoricons.light.CaretDown
+import com.adamglin.phosphoricons.light.Check
 import com.adamglin.phosphoricons.light.X
 import com.masum.fathom.core.audio.LocalSacredAudioEngine
 import com.masum.fathom.core.audio.RecitationMode
@@ -134,16 +138,23 @@ fun SacredAudioPlayerBar(
                     .fillMaxWidth()
                     .clip(shape)
                     .background(colors.surfaceElevated)
-                    .border(0.75.dp, colors.hairline, shape)
+                    .background(
+                        Brush.verticalGradient(
+                            colors = listOf(tone.hue.copy(alpha = 0.08f), Color.Transparent)
+                        )
+                    )
+                    .border(0.75.dp, tone.hue.copy(alpha = 0.22f), shape)
+                    .padding(horizontal = 14.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Row(
-                    modifier = Modifier.fillMaxWidth().padding(start = 10.dp, end = 6.dp, top = 10.dp),
+                    modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Box(
                         modifier = Modifier
-                            .size(44.dp)
+                            .size(42.dp)
                             .clip(CircleShape)
                             .background(tone.hue)
                             .tappable(scale = 0.92f, haptic = false) {
@@ -156,11 +167,11 @@ fun SacredAudioPlayerBar(
                             imageVector = if (playing) PhosphorIcons.Fill.PauseFill else PhosphorIcons.Fill.PlayFill,
                             contentDescription = if (playing) "Pause recitation" else "Play recitation",
                             tint = tone.onHue,
-                            modifier = Modifier.size(18.dp)
+                            modifier = Modifier.size(17.dp)
                         )
                     }
                     Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             Equalizer(color = tone.hue, size = 12.dp, active = playing)
                             MonoLabel(text = current.canonicalReference, color = tone.hue)
                         }
@@ -176,47 +187,13 @@ fun SacredAudioPlayerBar(
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            MonoLabel(
-                                text = modeLabel,
-                                color = colors.textSecondary,
-                                modifier = Modifier
-                                    .tappable(scale = 0.94f, haptic = false) {
-                                        haptics.light()
-                                        audio.setMode(
-                                            when (mode) {
-                                                RecitationMode.TRANSLATION_ONLY -> RecitationMode.ORIGINAL_ONLY
-                                                RecitationMode.ORIGINAL_ONLY -> RecitationMode.FULL
-                                                RecitationMode.FULL -> RecitationMode.TRANSLATION_ONLY
-                                            }
-                                        )
-                                    }
-                                    .padding(vertical = 5.dp)
-                            )
-                            MonoLabel(text = "·", color = colors.textTertiary)
-                            MonoLabel(
-                                text = "${String.format(Locale.US, "%.1f", speed)}×",
-                                color = colors.textSecondary,
-                                modifier = Modifier
-                                    .tappable(scale = 0.94f, haptic = false) {
-                                        haptics.light()
-                                        audio.setSpeed(
-                                            when {
-                                                speed <= 0.85f -> 1.0f
-                                                speed <= 1.05f -> 1.2f
-                                                speed <= 1.25f -> 1.5f
-                                                else -> 0.8f
-                                            }
-                                        )
-                                    }
-                                    .padding(vertical = 5.dp)
-                            )
-                        }
                     }
                     Box(
                         modifier = Modifier
-                            .size(40.dp)
+                            .size(34.dp)
                             .clip(CircleShape)
+                            .background(colors.surface.copy(alpha = 0.65f))
+                            .border(0.75.dp, colors.hairline, CircleShape)
                             .tappable(scale = 0.88f, haptic = false) {
                                 haptics.light()
                                 audio.stop()
@@ -227,7 +204,7 @@ fun SacredAudioPlayerBar(
                             imageVector = PhosphorIcons.Light.X,
                             contentDescription = "Stop recitation",
                             tint = colors.textSecondary,
-                            modifier = Modifier.size(16.dp)
+                            modifier = Modifier.size(14.dp)
                         )
                     }
                 }
@@ -235,9 +212,110 @@ fun SacredAudioPlayerBar(
                     progress = progress,
                     onSeek = audio::seekTo,
                     color = tone.hue,
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 2.dp, bottom = 10.dp)
+                    modifier = Modifier.fillMaxWidth()
                 )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    var showModeMenu by remember { mutableStateOf(false) }
+                    Box {
+                        PlayerControlPill(
+                            label = modeLabel,
+                            accent = tone.hue,
+                            showChevron = true,
+                            onClick = {
+                                haptics.light()
+                                showModeMenu = true
+                            }
+                        )
+                        DropdownMenu(
+                            expanded = showModeMenu,
+                            onDismissRequest = { showModeMenu = false },
+                            containerColor = colors.surfaceElevated
+                        ) {
+                            listOf(
+                                RecitationMode.TRANSLATION_ONLY to "English",
+                                RecitationMode.ORIGINAL_ONLY to "Original",
+                                RecitationMode.FULL to "Both"
+                            ).forEach { (option, label) ->
+                                val selected = option == mode
+                                DropdownMenuItem(
+                                    text = {
+                                        MonoLabel(
+                                            text = label,
+                                            color = if (selected) tone.hue else colors.textPrimary
+                                        )
+                                    },
+                                    trailingIcon = if (selected) {
+                                        {
+                                            Icon(
+                                                imageVector = PhosphorIcons.Light.Check,
+                                                contentDescription = null,
+                                                tint = tone.hue,
+                                                modifier = Modifier.size(14.dp)
+                                            )
+                                        }
+                                    } else null,
+                                    onClick = {
+                                        haptics.light()
+                                        audio.setMode(option)
+                                        showModeMenu = false
+                                    }
+                                )
+                            }
+                        }
+                    }
+                    PlayerControlPill(
+                        label = "${String.format(Locale.US, "%.1f", speed)}×",
+                        accent = tone.hue,
+                        showChevron = false,
+                        onClick = {
+                            haptics.light()
+                            audio.setSpeed(
+                                when {
+                                    speed <= 0.85f -> 1.0f
+                                    speed <= 1.05f -> 1.2f
+                                    speed <= 1.25f -> 1.5f
+                                    else -> 0.8f
+                                }
+                            )
+                        }
+                    )
+                }
             }
+        }
+    }
+}
+
+@Composable
+private fun PlayerControlPill(
+    label: String,
+    accent: Color,
+    showChevron: Boolean,
+    onClick: () -> Unit
+) {
+    val colors = FathomTheme.colors
+    val pillShape = RoundedCornerShape(999.dp)
+    Row(
+        modifier = Modifier
+            .clip(pillShape)
+            .background(accent.copy(alpha = 0.10f))
+            .border(0.75.dp, accent.copy(alpha = 0.25f), pillShape)
+            .tappable(scale = 0.94f, haptic = false, onClick = onClick)
+            .padding(horizontal = 10.dp, vertical = 5.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        MonoLabel(text = label, color = colors.textPrimary)
+        if (showChevron) {
+            Icon(
+                imageVector = PhosphorIcons.Light.CaretDown,
+                contentDescription = null,
+                tint = colors.textSecondary,
+                modifier = Modifier.size(11.dp)
+            )
         }
     }
 }
