@@ -11,7 +11,11 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Dp
@@ -28,9 +32,13 @@ fun Modifier.staggerIn(
     baseDelay: Int = 0
 ): Modifier {
     val enabled = index in 0..StaggerLimit
-    val progress = remember { Animatable(if (enabled) 0f else 1f) }
+    var hasAnimated by rememberSaveable { mutableStateOf(!enabled) }
+    val progress = remember { Animatable(if (hasAnimated) 1f else 0f) }
     LaunchedEffect(Unit) {
-        if (enabled) progress.animateTo(1f, tween(320, baseDelay + index * step, FathomMotion.Emphasized))
+        if (!hasAnimated) {
+            progress.animateTo(1f, tween(320, baseDelay + index * step, FathomMotion.Emphasized))
+            hasAnimated = true
+        }
     }
     return graphicsLayer {
         val p = progress.value

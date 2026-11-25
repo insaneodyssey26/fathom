@@ -173,12 +173,6 @@ private fun FeedContent(
     val openAmbience = LocalOpenAmbience.current
     val openMore = com.masum.fathom.ui.shell.LocalOpenMore.current
     val subscription = com.masum.fathom.core.subscription.LocalSubscriptionState.current
-    val openPaywall = com.masum.fathom.core.subscription.LocalOpenPaywall.current
-    val sequential = state.selectedBookId != null
-    fun lockedChapter(index: Int): Int? {
-        val chapter = state.passages.getOrNull(index)?.chapter ?: return null
-        return chapter.takeIf { sequential && com.masum.fathom.core.subscription.FreeAccess.isChapterLocked(it, subscription.isPro) }
-    }
     val preferences = com.masum.fathom.core.sanctuary.LocalSanctuaryPreferences.current
     val settings by preferences.settings.collectAsState()
     var showReadingComfortSheet by remember { mutableStateOf(false) }
@@ -195,7 +189,7 @@ private fun FeedContent(
     }
     LaunchedEffect(pagerState) {
         snapshotFlow { pagerState.settledPage }.collect { page ->
-            if (page in state.passages.indices && lockedChapter(page) == null) {
+            if (page in state.passages.indices) {
                 onEvent(FeedUiEvent.OnPassageSwiped(page))
             }
         }
@@ -221,7 +215,6 @@ private fun FeedContent(
     var bloomOrigin by remember { mutableStateOf(Offset.Zero) }
     val latestPassage by rememberUpdatedState(currentPassage)
     val latestBookmarked by rememberUpdatedState(bookmarked)
-    val latestLocked by rememberUpdatedState(lockedChapter(pagerState.currentPage) != null)
 
     CompositionLocalProvider(LocalTone provides tone) {
         GlassLayer(
@@ -268,7 +261,6 @@ private fun FeedContent(
                             modifier = Modifier.fillMaxSize().statusBarsPadding().pointerInput(Unit) {
                                 detectTapGestures(onDoubleTap = { tap ->
                                     val target = latestPassage ?: return@detectTapGestures
-                                    if (latestLocked) return@detectTapGestures
                                     bloomOrigin = Offset(tap.x, tap.y + statusBarHeightPx)
                                     if (!latestBookmarked) {
                                         haptics.success()
@@ -285,17 +277,7 @@ private fun FeedContent(
                         ) { page ->
                             val passage = state.passages[page]
                             val distance = { page - (pagerState.currentPage + pagerState.currentPageOffsetFraction) }
-                            val lockedAt = lockedChapter(page)
-                            if (lockedAt != null) {
-                                LockedVersePage(
-                                    chapter = lockedAt,
-                                    contentPadding = pagePadding,
-                                    onUnlock = {
-                                        haptics.medium()
-                                        openPaywall()
-                                    }
-                                )
-                            } else VersePage(
+                            VersePage(
                                 passage = passage,
                                 reveal = { (1f - abs(distance()) * 1.1f).coerceIn(0f, 1f) },
                                 contentPadding = pagePadding,
@@ -336,7 +318,7 @@ private fun FeedContent(
                 modifier = Modifier.align(Alignment.CenterEnd).padding(end = 4.dp, bottom = 40.dp)
             )
 
-            if (currentPassage != null && lockedChapter(pagerState.currentPage) == null) {
+            if (currentPassage != null) {
                 Row(
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
