@@ -57,7 +57,7 @@ android {
         applicationId = "com.masum.fathom"
         minSdk = 26
         targetSdk = 37
-        versionCode = 19
+        versionCode = 20
         versionName = "1.8.6"
         manifestPlaceholders["appLabel"] = "Fathom"
 

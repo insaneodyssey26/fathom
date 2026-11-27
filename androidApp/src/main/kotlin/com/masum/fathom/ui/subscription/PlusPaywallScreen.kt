@@ -258,7 +258,7 @@ private fun PlanRow(tier: SubscriptionTier, price: String, annualSaving: Int, se
     }
     val caption = when (tier) {
         SubscriptionTier.MONTHLY -> "Billed every month"
-        SubscriptionTier.ANNUAL -> tier.equivalentMonthlyPrice.ifBlank { "Billed every year" }
+        SubscriptionTier.ANNUAL -> "Billed every year"
         SubscriptionTier.LIFETIME -> "One payment, yours forever"
         SubscriptionTier.FREE -> ""
     }
